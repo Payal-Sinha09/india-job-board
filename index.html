@@ -510,7 +510,25 @@
     const location = raw.location || raw.jobLocation || 'India';
     const desc    = raw.description || raw.jobDescription || '';
     const posted  = raw.publishedAt || raw.postedAt || raw.date || raw.listedAt || '';
-    const url     = raw.jobUrl || raw.url || raw.applyUrl || 'https://www.linkedin.com/jobs/';
+    // URL strategy:
+    // 1. applyUrl — direct external company apply page (no LinkedIn login needed) ✅
+    // 2. raw.link — the full tracking URL from the actor e.g. in.linkedin.com/jobs/view/TITLE-at-COMPANY-ID?...
+    //    We clean it: swap subdomain to www, strip all query params so it reads linkedin.com/jobs/view/TITLE-at-COMPANY-ID
+    //    This is a public page and does NOT require login to view the job description.
+    // 3. Generic fallback
+    let url = 'https://www.linkedin.com/jobs/';
+    if (raw.applyUrl && raw.applyUrl.trim()) {
+      url = raw.applyUrl.trim();
+    } else if (raw.link && raw.link.trim()) {
+      try {
+        const u = new URL(raw.link.trim());
+        u.hostname = 'www.linkedin.com';
+        u.search = '';
+        url = u.toString();
+      } catch(e) { url = raw.link.trim(); }
+    } else if (raw.id) {
+      url = `https://www.linkedin.com/jobs/view/${raw.id}`;
+    }
 
     let seniority = 'Mid';
     const rawSen = (raw.seniorityLevel || raw.seniority || '').toLowerCase();
