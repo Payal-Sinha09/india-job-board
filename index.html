@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Job Board</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --bg2: #16161d;
+      --bg3: #1e1e28;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #e8e8f0;
+      --text2: #9090a8;
+      --text3: #5a5a72;
+      --neon: #00e676;
+      --neon-dim: rgba(0,230,118,0.12);
+      --neon-border: rgba(0,230,118,0.35);
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    /* ── HEADER ── */
+    #header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px 12px;
+    }
+
+    #header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 10px; height: 10px;
+      background: var(--neon);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; } 50% { opacity:.4; }
+    }
+
+    .logo h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+
+    .logo h1 span { color: var(--neon); }
+
+    #stats {
+      font-size: 12px;
+      color: var(--text2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    #export-btn {
+      height: 34px;
+      padding: 0 16px;
+      background: transparent;
+      border: 1px solid var(--neon-border);
+      color: var(--neon);
+      border-radius: var(--radius);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    #export-btn:hover { background: var(--neon-dim); }
+
+    /* ── FILTERS ── */
+    #filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #filters select,
+    #filters input[type="text"] {
+      height: 34px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 10px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    #filters select:focus,
+    #filters input:focus { border-color: var(--neon-border); }
+
+    #keyword { flex: 1; min-width: 180px; }
+
+    .exp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text2);
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      height: 34px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100px;
+      height: 4px;
+      background: var(--border2);
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px; height: 14px;
+      background: var(--neon);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 6px var(--neon);
+    }
+
+    #reset-btn {
+      height: 34px;
+      padding: 0 14px;
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    #reset-btn:hover { border-color: var(--border); color: var(--text); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      padding-bottom: 60px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    thead th {
+      background: var(--bg2);
+      color: var(--text3);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+
+    th:nth-child(1) { width: 44px; }
+    th:nth-child(2) { width: 22%; }
+    th:nth-child(3) { width: 17%; }
+    th:nth-child(4) { width: 14%; }
+    th:nth-child(5) { width: 10%; }
+    th:nth-child(6) { width: 11%; }
+    th:nth-child(7) { width: 9%; }
+    th:nth-child(8) { width: 80px; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .12s, box-shadow .12s;
+    }
+    tbody tr:nth-child(odd)  { background: var(--bg); }
+    tbody tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    tbody tr:hover {
+      background: var(--neon-dim) !important;
+      box-shadow: inset 0 0 0 1px var(--neon-border);
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      color: var(--text);
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    tbody td[contenteditable="true"] { cursor: text; }
+    tbody td[contenteditable="true"]:hover {
+      background: rgba(255,255,255,0.04);
+      border-radius: 4px;
+      outline: 1px solid var(--border2);
+    }
+    tbody td[contenteditable="true"]:focus {
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      outline: 1px solid var(--neon-border);
+    }
+
+    .num-cell { color: var(--text3); text-align: center; font-size: 12px; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-Entry    { background: rgba(34,197,94,0.15);  color: #4ade80; }
+    .badge-Mid      { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .badge-Senior   { background: rgba(251,146,60,0.15); color: #fb923c; }
+    .badge-Director { background: rgba(232,121,249,0.15);color: #e879f9; }
+    .badge-VP       { background: rgba(167,139,250,0.15);color: #a78bfa; }
+    .badge-C-Suite  { background: rgba(250,204,21,0.15); color: #facc15; }
+
+    /* ── APPLY BUTTON ── */
+    .apply-btn {
+      display: inline-block;
+      padding: 5px 14px;
+      background: var(--neon);
+      color: #003820;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: filter .15s, transform .1s;
+      white-space: nowrap;
+    }
+    .apply-btn:hover  { filter: brightness(1.12); }
+    .apply-btn:active { transform: scale(0.97); }
+
+    /* ── SPINNER ── */
+    #spinner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      gap: 18px;
+    }
+    .spin-ring {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border2);
+      border-top-color: var(--neon);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #spinner p { font-size: 14px; color: var(--text2); }
+
+    /* ── EMPTY / ERROR ── */
+    #empty-msg {
+      text-align: center;
+      padding: 50px;
+      color: var(--text3);
+      font-size: 14px;
+      display: none;
+    }
+
+    #error-banner {
+      display: none;
+      margin: 0 20px 0;
+      padding: 10px 16px;
+      background: rgba(251,146,60,0.08);
+      border-left: 3px solid #fb923c;
+      color: #fb923c;
+      font-size: 12px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    /* ── TOKEN MODAL ── */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+    }
+    #modal h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    #modal p  { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+    #modal a  { color: var(--neon); text-decoration: none; }
+    #modal a:hover { text-decoration: underline; }
+    #modal input {
+      width: 100%;
+      height: 40px;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 13px;
+      padding: 0 12px;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    #modal input:focus { border-color: var(--neon-border); }
+    .modal-row { display: flex; gap: 10px; }
+    .modal-row button {
+      flex: 1;
+      height: 38px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    #btn-fetch {
+      background: var(--neon);
+      color: #003820;
+    }
+    #btn-fetch:hover { filter: brightness(1.1); }
+    #btn-mock {
+      background: var(--bg3);
+      color: var(--text2);
+      border: 1px solid var(--border2) !important;
+    }
+    #btn-mock:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- TOKEN MODAL -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h2>Connect Apify</h2>
+    <p>
+      Enter your <a href="https://console.apify.com/account/integrations" target="_blank" rel="noopener">Apify API token</a>
+      to fetch live LinkedIn jobs in India (Software Development · Data Analyst · Backend Developer · last 24h).
+      <br><br>
+      Cost: ~$0.001 per result. Your token is stored only in this browser session.
+    </p>
+    <input type="password" id="token-input" placeholder="apify_api_xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+    <div class="modal-row">
+      <button id="btn-fetch" onclick="startWithToken()">Fetch Live Jobs</button>
+      <button id="btn-mock"  onclick="startWithMock()">Use Sample Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div id="header">
+    <div id="header-top">
+      <div class="logo">
+        <div class="logo-dot"></div>
+        <h1>India <span>Job Board</span></h1>
+        <span id="stats">Loading…</span>
+      </div>
+      <div class="header-right">
+        <button id="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <div id="filters">
+      <select id="seniority-filter" onchange="applyFilters()">
+        <option value="">All Seniority</option>
+        <option>Entry</option>
+        <option>Mid</option>
+        <option>Senior</option>
+        <option>Director</option>
+        <option>VP</option>
+        <option>C-Suite</option>
+      </select>
+
+      <div class="exp-wrap">
+        Exp: 0–<span id="exp-val">15+</span> yrs
+        <input type="range" id="exp-filter" min="0" max="16" value="16" step="1"
+          oninput="document.getElementById('exp-val').textContent=this.value>=16?'15+':this.value+''; applyFilters()">
+      </div>
+
+      <input type="text" id="keyword" placeholder="Search title or company…" oninput="applyFilters()">
+      <button id="reset-btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <div id="error-banner">⚠ Live fetch failed — showing sample data instead. Check your Apify token &amp; billing.</div>
+
+  <div id="spinner">
+    <div class="spin-ring"></div>
+    <p id="spinner-msg">Fetching live jobs from LinkedIn via Apify…</p>
+  </div>
+
+  <div class="table-wrap" id="table-section" style="display:none">
+    <table id="job-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Job Title</th>
+          <th>Company</th>
+          <th>Location</th>
+          <th>Seniority</th>
+          <th>Exp Required</th>
+          <th>Posted</th>
+          <th>Apply</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div id="empty-msg">No jobs match your filters. Try resetting.</div>
+  </div>
+</div>
+
+<script>
+  const ACTOR_ID = 'curious_coder~linkedin-jobs-scraper';
+  let APIFY_TOKEN = '';
+  let allJobs = [];
+  let filtered = [];
+
+  const MOCK_JOBS = [
+    { title:'Senior Software Engineer',   company:'Infosys',           location:'Bengaluru, Karnataka',  seniority:'Senior',   exp:'4–6 years',   posted:'2h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Data Analyst',               company:'Wipro Technologies', location:'Hyderabad, Telangana',  seniority:'Mid',      exp:'2–4 years',   posted:'5h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Backend Developer',          company:'Razorpay',           location:'Bengaluru, Karnataka',  seniority:'Mid',      exp:'3 years',     posted:'8h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Junior Software Developer',  company:'TCS',                location:'Pune, Maharashtra',     seniority:'Entry',    exp:'0–1 years',   posted:'12h ago', url:'https://www.linkedin.com/jobs/' },
+    { title:'VP of Engineering',          company:'PhonePe',            location:'Bengaluru, Karnataka',  seniority:'VP',       exp:'12+ years',   posted:'18h ago', url:'https://www.linkedin.com/jobs/' },
+    { title:'Data Analyst — Growth',      company:'Swiggy',             location:'Bengaluru, Karnataka',  seniority:'Mid',      exp:'2 years',     posted:'3h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Staff Backend Engineer',     company:'Meesho',             location:'Bengaluru, Karnataka',  seniority:'Senior',   exp:'6–8 years',   posted:'7h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Director of Engineering',    company:'Flipkart',           location:'Bengaluru, Karnataka',  seniority:'Director', exp:'10+ years',   posted:'14h ago', url:'https://www.linkedin.com/jobs/' },
+    { title:'Software Development Engineer', company:'Amazon India',   location:'Hyderabad, Telangana',  seniority:'Mid',      exp:'3–5 years',   posted:'1h ago',  url:'https://www.linkedin.com/jobs/' },
+    { title:'Chief Technology Officer',   company:'Ola Electric',       location:'Bengaluru, Karnataka',  seniority:'C-Suite',  exp:'15+ years',   posted:'20h ago', url:'https://www.linkedin.com/jobs/' },
+  ];
+
+  /* ── HELPERS ── */
+  function detectSeniority(title, desc) {
+    const t = (title + ' ' + desc).toLowerCase();
+    if (/\b(cto|ceo|coo|ciso|chief)\b/.test(t))           return 'C-Suite';
+    if (/\b(vp|vice president)\b/.test(t))                 return 'VP';
+    if (/\bdirector\b/.test(t))                            return 'Director';
+    if (/\b(senior|sr\.?|staff|lead|principal|architect)\b/.test(t)) return 'Senior';
+    if (/\b(junior|jr\.?|fresher|trainee|intern|graduate|entry)\b/.test(t)) return 'Entry';
+    return 'Mid';
+  }
+
+  function parseExp(desc) {
+    if (!desc) return 'Not specified';
+    const range = desc.match(/(\d+)\s*[-–]\s*(\d+)\s*(?:years?|yrs?)/i);
+    if (range) return range[1] + '–' + range[2] + ' years';
+    const single = desc.match(/(\d+)\+?\s*(?:years?|yrs?)\s*(?:of\s+)?(?:experience)?/i);
+    if (single) return single[1] + '+ years';
+    return 'Not specified';
+  }
+
+  function expToNum(expStr) {
+    if (!expStr || expStr === 'Not specified') return 0;
+    const m = expStr.match(/(\d+)/);
+    return m ? parseInt(m[1]) : 0;
+  }
+
+  function timeAgo(dateStr) {
+    if (!dateStr) return 'Unknown';
+    try {
+      const diff = (Date.now() - new Date(dateStr)) / 3600000;
+      if (diff < 1)  return 'Just now';
+      if (diff < 24) return Math.round(diff) + 'h ago';
+      return Math.round(diff / 24) + 'd ago';
+    } catch(e) { return String(dateStr); }
+  }
+
+  function normalizeJob(raw) {
+    const title   = raw.title || raw.jobTitle || raw.position || 'Unknown';
+    const company = raw.companyName || raw.company || raw.employer || 'Unknown';
+    const location = raw.location || raw.jobLocation || 'India';
+    const desc    = raw.description || raw.jobDescription || '';
+    const posted  = raw.publishedAt || raw.postedAt || raw.date || raw.listedAt || '';
+    const url     = raw.jobUrl || raw.url || raw.applyUrl || 'https://www.linkedin.com/jobs/';
+
+    let seniority = 'Mid';
+    const rawSen = (raw.seniorityLevel || raw.seniority || '').toLowerCase();
+    if (rawSen) {
+      if (/entry|associate|internship/.test(rawSen)) seniority = 'Entry';
+      else if (/mid|intermediate/.test(rawSen))      seniority = 'Mid';
+      else if (/senior|sr|staff|lead/.test(rawSen))  seniority = 'Senior';
+      else if (/director/.test(rawSen))              seniority = 'Director';
+      else if (/vp|vice/.test(rawSen))               seniority = 'VP';
+      else if (/executive|c-|chief/.test(rawSen))    seniority = 'C-Suite';
+      else seniority = detectSeniority(title, desc);
+    } else {
+      seniority = detectSeniority(title, desc);
+    }
+
+    return { title, company, location, seniority, exp: parseExp(desc), posted: timeAgo(posted), url };
+  }
+
+  /* ── FETCH ── */
+  async function fetchLiveJobs() {
+    const searchUrls = [
+      'https://www.linkedin.com/jobs/search/?keywords=Software+Development&location=India&f_TPR=r86400',
+      'https://www.linkedin.com/jobs/search/?keywords=Data+Analyst&location=India&f_TPR=r86400',
+      'https://www.linkedin.com/jobs/search/?keywords=Backend+Developer&location=India&f_TPR=r86400',
+    ];
+
+    const runResp = await fetch(`https://api.apify.com/v2/acts/${ACTOR_ID}/runs?token=${APIFY_TOKEN}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: searchUrls, count: 50, scrapeCompany: false })
+    });
+    if (!runResp.ok) throw new Error('Run failed: ' + runResp.status);
+    const runData = await runResp.json();
+    const runId = runData.data?.id;
+    if (!runId) throw new Error('No run ID returned');
+
+    setSpinnerMsg('Scraper running, polling for results…');
+
+    for (let i = 0; i < 36; i++) {
+      await sleep(5000);
+      const statusResp = await fetch(`https://api.apify.com/v2/actor-runs/${runId}?token=${APIFY_TOKEN}`);
+      const statusData = await statusResp.json();
+      const status = statusData.data?.status;
+      setSpinnerMsg(`Scraping jobs… (${(i + 1) * 5}s elapsed)`);
+
+      if (status === 'SUCCEEDED') {
+        const datasetId = statusData.data?.defaultDatasetId;
+        const itemsResp = await fetch(`https://api.apify.com/v2/datasets/${datasetId}/items?token=${APIFY_TOKEN}&limit=50`);
+        const items = await itemsResp.json();
+        if (items && items.length > 0) return items.map(normalizeJob);
+        throw new Error('Dataset empty');
+      }
+      if (status === 'FAILED' || status === 'ABORTED') throw new Error('Run ' + status);
+    }
+    throw new Error('Timeout after 3 minutes');
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function setSpinnerMsg(msg) {
+    const el = document.getElementById('spinner-msg');
+    if (el) el.textContent = msg;
+  }
+
+  /* ── RENDER ── */
+  function renderTable(jobs) {
+    const tbody = document.getElementById('table-body');
+    const empty = document.getElementById('empty-msg');
+    tbody.innerHTML = '';
+    if (jobs.length === 0) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    jobs.forEach((j, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="num-cell">${i + 1}</td>
+        <td contenteditable="true">${escHtml(j.title)}</td>
+        <td contenteditable="true">${escHtml(j.company)}</td>
+        <td contenteditable="true">${escHtml(j.location)}</td>
+        <td><span class="badge badge-${j.seniority}">${j.seniority}</span></td>
+        <td contenteditable="true" style="color:var(--text2)">${escHtml(j.exp)}</td>
+        <td style="color:var(--text2);white-space:nowrap">${escHtml(j.posted)}</td>
+        <td><a class="apply-btn" href="${escHtml(j.url)}" target="_blank" rel="noopener noreferrer">Apply ↗</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  /* ── FILTERS ── */
+  function applyFilters() {
+    const seniority = document.getElementById('seniority-filter').value;
+    const expMax    = parseInt(document.getElementById('exp-filter').value);
+    const kw        = document.getElementById('keyword').value.toLowerCase().trim();
+
+    filtered = allJobs.filter(j => {
+      if (seniority && j.seniority !== seniority) return false;
+      if (expMax < 16 && expToNum(j.exp) > expMax) return false;
+      if (kw && !(j.title.toLowerCase().includes(kw) || j.company.toLowerCase().includes(kw))) return false;
+      return true;
+    });
+
+    renderTable(filtered);
+    document.getElementById('stats').textContent = `Showing ${filtered.length} of ${allJobs.length} jobs`;
+  }
+
+  function resetFilters() {
+    document.getElementById('seniority-filter').value = '';
+    document.getElementById('exp-filter').value = 16;
+    document.getElementById('exp-val').textContent = '15+';
+    document.getElementById('keyword').value = '';
+    applyFilters();
+  }
+
+  /* ── EXPORT ── */
+  function exportCSV() {
+    const headers = ['#','Job Title','Company','Location','Seniority','Exp Required','Posted','URL'];
+    const rows = filtered.map((j, i) => [i+1, j.title, j.company, j.location, j.seniority, j.exp, j.posted, j.url]);
+    const csv = [headers, ...rows]
+      .map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(','))
+      .join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'india_jobs_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+  }
+
+  /* ── ENTRY POINTS ── */
+  function showApp() {
+    document.getElementById('modal-overlay').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+  }
+
+  async function startWithToken() {
+    APIFY_TOKEN = document.getElementById('token-input').value.trim();
+    if (!APIFY_TOKEN) { alert('Please enter your Apify API token.'); return; }
+    showApp();
+    try {
+      const jobs = await fetchLiveJobs();
+      allJobs = jobs;
+    } catch(err) {
+      console.warn('Live fetch failed:', err);
+      document.getElementById('error-banner').style.display = 'block';
+      allJobs = MOCK_JOBS;
+    }
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('table-section').style.display = 'block';
+    applyFilters();
+  }
+
+  function startWithMock() {
+    showApp();
+    setTimeout(() => {
+      allJobs = MOCK_JOBS;
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('table-section').style.display = 'block';
+      applyFilters();
+    }, 800);
+  }
+</script>
+</body>
+</html>
